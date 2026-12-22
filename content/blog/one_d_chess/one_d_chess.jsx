@@ -1,4 +1,5 @@
 import React from 'react'
+import { trackCustomEvent } from 'gatsby-plugin-google-analytics'
 
 import * as ai from './ai'
 import * as utils from './utils'
@@ -158,6 +159,20 @@ class Container extends React.Component {
         timeline: newTimeline,
         timelineInd: timelineInd + 1,
         selectedPiece: null,
+      }
+    }, () => {
+      const playerJustMoved = this.whosTurn() === "black"
+      if (playerJustMoved) {
+        trackCustomEvent({
+          category: "1d_chess",
+          action: "make_move",
+        })
+      }
+      if (this.isCheckmate()) {
+        trackCustomEvent({
+          category: "1d_chess",
+          action: playerJustMoved ? "win_game" : "lose_game",
+        })
       }
     })
   }
